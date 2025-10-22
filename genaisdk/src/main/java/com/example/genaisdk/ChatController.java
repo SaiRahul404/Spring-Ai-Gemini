@@ -13,9 +13,9 @@ public class ChatController {
 
     private final ChatClient client;
 
-    public ChatController(ChatClient.Builder builder, ChatMemory chatMemory) {
+    public ChatController(ChatClient.Builder builder, ChatMemory regularChatMemory) {
         this.client = builder
-                .defaultAdvisors(MessageChatMemoryAdvisor.builder(chatMemory).build())
+                .defaultAdvisors(MessageChatMemoryAdvisor.builder(regularChatMemory).build())
                 .build();
     }
 
