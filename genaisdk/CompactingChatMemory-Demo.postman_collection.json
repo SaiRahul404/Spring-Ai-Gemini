@@ -1,0 +1,402 @@
+{
+  "info": {
+    "name": "CompactingChatMemory Demo",
+    "description": "Complete demo collection for CompactingChatMemoryController - demonstrates automatic chat memory compaction with AI-powered summarization",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Phase 1: Basic Memory",
+      "description": "Establish initial context and verify memory retention",
+      "item": [
+        {
+          "name": "1.1 - Introduce Name",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/compact/memory?message=My name is John",
+              "host": ["{{baseUrl}}"],
+              "path": ["compact", "memory"],
+              "query": [
+                {
+                  "key": "message",
+                  "value": "My name is John",
+                  "description": "Establish user identity"
+                }
+              ]
+            },
+            "description": "First message to establish context. Expected: AI acknowledges the name.\n\n**Memory State**: 2 messages (1 user + 1 assistant)\n\n**Observe**: Response should acknowledge John"
+          },
+          "response": []
+        },
+        {
+          "name": "1.2 - Verify Name Memory",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/compact/memory?message=What is my name?",
+              "host": ["{{baseUrl}}"],
+              "path": ["compact", "memory"],
+              "query": [
+                {
+                  "key": "message",
+                  "value": "What is my name?",
+                  "description": "Test memory retention"
+                }
+              ]
+            },
+            "description": "Verify that the AI remembers the name from the previous message.\n\n**Memory State**: 4 messages\n\n**Observe**: Response should recall 'John'"
+          },
+          "response": []
+        },
+        {
+          "name": "1.3 - Introduce City",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/compact/memory?message=I live in New York",
+              "host": ["{{baseUrl}}"],
+              "path": ["compact", "memory"],
+              "query": [
+                {
+                  "key": "message",
+                  "value": "I live in New York",
+                  "description": "Add more context"
+                }
+              ]
+            },
+            "description": "Add location information to the conversation.\n\n**Memory State**: 6 messages\n\n**Observe**: Response acknowledges the location"
+          },
+          "response": []
+        },
+        {
+          "name": "1.4 - Verify City Memory",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/compact/memory?message=What city do I live in?",
+              "host": ["{{baseUrl}}"],
+              "path": ["compact", "memory"],
+              "query": [
+                {
+                  "key": "message",
+                  "value": "What city do I live in?",
+                  "description": "Verify location memory"
+                }
+              ]
+            },
+            "description": "Verify that location information is retained.\n\n**Memory State**: 8 messages\n\n**Observe**: Response should recall 'New York'"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Phase 2: Build Conversation",
+      "description": "Continue adding messages to approach the compaction threshold (15 messages)",
+      "item": [
+        {
+          "name": "2.1 - Introduce Profession",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/compact/memory?message=I work as a software engineer",
+              "host": ["{{baseUrl}}"],
+              "path": ["compact", "memory"],
+              "query": [
+                {
+                  "key": "message",
+                  "value": "I work as a software engineer",
+                  "description": "Add profession"
+                }
+              ]
+            },
+            "description": "Add profession information.\n\n**Memory State**: 10 messages\n\n**Observe**: Response acknowledges the profession"
+          },
+          "response": []
+        },
+        {
+          "name": "2.2 - Verify Profession",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/compact/memory?message=What is my profession?",
+              "host": ["{{baseUrl}}"],
+              "path": ["compact", "memory"],
+              "query": [
+                {
+                  "key": "message",
+                  "value": "What is my profession?",
+                  "description": "Verify profession memory"
+                }
+              ]
+            },
+            "description": "Verify profession is retained.\n\n**Memory State**: 12 messages\n\n**Observe**: Response should recall 'software engineer'"
+          },
+          "response": []
+        },
+        {
+          "name": "2.3 - Add Hobby",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/compact/memory?message=I enjoy playing guitar in my free time",
+              "host": ["{{baseUrl}}"],
+              "path": ["compact", "memory"],
+              "query": [
+                {
+                  "key": "message",
+                  "value": "I enjoy playing guitar in my free time",
+                  "description": "Add hobby information"
+                }
+              ]
+            },
+            "description": "Add hobby information to build up message count.\n\n**Memory State**: 14 messages\n\n**Observe**: We're one message away from the threshold (15)"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Phase 3: Trigger Auto-Compaction",
+      "description": "Cross the 15-message threshold to trigger automatic compaction",
+      "item": [
+        {
+          "name": "3.1 - Cross Threshold",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/compact/memory?message=Tell me everything you know about me",
+              "host": ["{{baseUrl}}"],
+              "path": ["compact", "memory"],
+              "query": [
+                {
+                  "key": "message",
+                  "value": "Tell me everything you know about me",
+                  "description": "Trigger compaction"
+                }
+              ]
+            },
+            "description": "This message will:\n1. Bring total to 15 messages (threshold reached)\n2. Trigger automatic compaction\n3. Oldest 8 messages will be summarized into 1 system message\n\n**Expected Behavior**:\n- System automatically compacts oldest 8 messages\n- Response includes all previously shared information\n- Check application logs for compaction details\n\n**Memory State After**: ~8 messages (1 summary + 7 remaining)\n\n**Log Output to Monitor**:\n```\nCompaction threshold reached (15/15). Triggering compaction\nCompacted 8 messages into summary. Messages: 15 -> 8, Tokens: X -> Y (saved Z tokens)\n```\n\n**KEY DEMONSTRATION POINT**: Automatic memory optimization while preserving context"
+          },
+          "response": []
+        },
+        {
+          "name": "3.2 - Continue After Compaction",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/compact/memory?message=What musical instrument do I play?",
+              "host": ["{{baseUrl}}"],
+              "path": ["compact", "memory"],
+              "query": [
+                {
+                  "key": "message",
+                  "value": "What musical instrument do I play?",
+                  "description": "Test memory after compaction"
+                }
+              ]
+            },
+            "description": "Verify that conversation continues normally after compaction.\n\n**Memory State**: 10 messages\n\n**Observe**: Should recall 'guitar'"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Phase 4: Verify Context Preservation",
+      "description": "Test that information from compacted messages is still accessible",
+      "item": [
+        {
+          "name": "4.1 - Recall Early Information",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/compact/memory?message=Do you remember my name and where I live?",
+              "host": ["{{baseUrl}}"],
+              "path": ["compact", "memory"],
+              "query": [
+                {
+                  "key": "message",
+                  "value": "Do you remember my name and where I live?",
+                  "description": "Test compacted message recall"
+                }
+              ]
+            },
+            "description": "Test that information from the compacted messages (name and city from Phase 1) is still accessible through the summary.\n\n**Expected**: Should recall 'John' and 'New York'\n\n**KEY DEMONSTRATION POINT**: Proves that AI summarization preserves important information from compacted messages"
+          },
+          "response": []
+        },
+        {
+          "name": "4.2 - Comprehensive Recall Test",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/compact/memory?message=Summarize everything you know about me including my name, location, profession, and hobbies",
+              "host": ["{{baseUrl}}"],
+              "path": ["compact", "memory"],
+              "query": [
+                {
+                  "key": "message",
+                  "value": "Summarize everything you know about me including my name, location, profession, and hobbies",
+                  "description": "Comprehensive memory test"
+                }
+              ]
+            },
+            "description": "Comprehensive test to verify all information is retained:\n- Name: John\n- Location: New York\n- Profession: Software Engineer\n- Hobby: Playing guitar\n\n**Observe**: All details should be recalled despite compaction"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Phase 5: Manual Controls",
+      "description": "Demonstrate manual compaction trigger and memory clearing capabilities",
+      "item": [
+        {
+          "name": "5.1 - Add More Messages",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/compact/memory?message=I have a dog named Max",
+              "host": ["{{baseUrl}}"],
+              "path": ["compact", "memory"],
+              "query": [
+                {
+                  "key": "message",
+                  "value": "I have a dog named Max",
+                  "description": "Build up messages for manual compaction"
+                }
+              ]
+            },
+            "description": "Add a new message to build up conversation for manual compaction demo.\n\n**Purpose**: Prepare for manual compaction trigger"
+          },
+          "response": []
+        },
+        {
+          "name": "5.2 - Manual Trigger Compaction",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/compact/trigger",
+              "host": ["{{baseUrl}}"],
+              "path": ["compact", "trigger"]
+            },
+            "description": "Manually trigger compaction without waiting for the threshold.\n\n**Expected Response**: JSON with compaction statistics showing:\n- Number of messages compacted\n- Token savings (before -> after)\n- Message count (before -> after)\n\n**Example Response**:\n```\nCompacted 8 messages into summary. Messages: 14 -> 7, Tokens: 450 -> 180 (saved 270 tokens)\n```\n\n**KEY DEMONSTRATION POINT**: Manual control over compaction timing"
+          },
+          "response": []
+        },
+        {
+          "name": "5.3 - Verify After Manual Compaction",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/compact/memory?message=What is my dog's name?",
+              "host": ["{{baseUrl}}"],
+              "path": ["compact", "memory"],
+              "query": [
+                {
+                  "key": "message",
+                  "value": "What is my dog's name?",
+                  "description": "Test recent information"
+                }
+              ]
+            },
+            "description": "Verify that recent information is retained after manual compaction.\n\n**Expected**: Should recall 'Max'\n\n**Observe**: Information from recent messages is preserved"
+          },
+          "response": []
+        },
+        {
+          "name": "5.4 - Clear Memory",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/compact/clear",
+              "host": ["{{baseUrl}}"],
+              "path": ["compact", "clear"]
+            },
+            "description": "Clear all conversation history.\n\n**Expected Response**: Confirmation message with statistics:\n```\nCleared conversation 'default': removed 9 messages (320 tokens)\n```\n\n**KEY DEMONSTRATION POINT**: Ability to completely reset conversation context"
+          },
+          "response": []
+        },
+        {
+          "name": "5.5 - Verify Memory Cleared",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/compact/memory?message=What is my name?",
+              "host": ["{{baseUrl}}"],
+              "path": ["compact", "memory"],
+              "query": [
+                {
+                  "key": "message",
+                  "value": "What is my name?",
+                  "description": "Confirm memory is cleared"
+                }
+              ]
+            },
+            "description": "Verify that all previous context has been cleared.\n\n**Expected**: AI should indicate no prior knowledge of the name\n\n**Observe**: Clean slate - no memory of previous conversation"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Utilities",
+      "description": "Utility endpoints for demo management",
+      "item": [
+        {
+          "name": "Clear Memory (Utility)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/compact/clear",
+              "host": ["{{baseUrl}}"],
+              "path": ["compact", "clear"]
+            },
+            "description": "Use this to reset the conversation at any point during the demo.\n\nUseful if you need to restart the demo from the beginning."
+          },
+          "response": []
+        },
+        {
+          "name": "Manual Trigger (Utility)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/compact/trigger",
+              "host": ["{{baseUrl}}"],
+              "path": ["compact", "trigger"]
+            },
+            "description": "Manually trigger compaction at any point.\n\nNote: Requires minimum of 8 messages to compact."
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}
